@@ -60,17 +60,20 @@ jobs:
 
       - name: 5. 编译 Pixel 3 内核 (b1c1_defconfig)
         run: |
-          export PATH="$GITHUB_WORKSPACE/toolchain/clang/bin:$GITHUB_WORKSPACE/toolchain/gcc64/bin:$GITHUB_WORKSPACE/toolchain/gcc32/bin:$PATH"
+          CLANG_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/clang -name "clang" -type f | head -n 1))
+          GCC64_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/gcc64 -name "aarch64-linux-android-as" -type f | head -n 1))
+          GCC32_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/gcc32 -name "arm-linux-androideabi-as" -type f | head -n 1))
+          export PATH="$CLANG_BIN:$GCC64_BIN:$GCC32_BIN:$PATH"
           cd kernel
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           make -j$(nproc) O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
-            CC="clang --target=aarch64-linux-gnu" \
-            LLVM_IAS=1 \
-            CLANG_TRIPLE=aarch64-linux-gnu- \
-            CROSS_COMPILE=aarch64-linux-gnu- \
+            CC=clang \
+            CLANG_TRIPLE=aarch64-linux-android- \
+            CROSS_COMPILE=aarch64-linux-android- \
             CROSS_COMPILE_ARM32=arm-linux-androideabi-
+
 
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
         run: |
