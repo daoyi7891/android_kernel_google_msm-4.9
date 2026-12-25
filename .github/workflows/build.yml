@@ -69,7 +69,7 @@ jobs:
             CC="clang --target=aarch64-linux-gnu" \
             LLVM_IAS=1 \
             CLANG_TRIPLE=aarch64-linux-gnu- \
-            CROSS_COMPILE=aarch64-linux-android- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-androideabi-
 
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
