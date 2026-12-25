@@ -26,9 +26,9 @@ jobs:
       - name: 3. 集成 BakaSU 与 SUSFS 4.9 补丁
         run: |
           cd kernel
-          curl -LSs "https://githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
+          curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
 
-          git clone --depth=1 -b kernel-4.9 https://github.com/wxx9248/susfs4ksu.git ../susfs
+          git clone --depth=1 -b kernel-4.9-v2 https://github.com/wxx9248/susfs4ksu.git ../susfs
           cp -r ../susfs/kernel_patches/fs/* fs/
           cp -r ../susfs/kernel_patches/include/linux/* include/linux/
 
