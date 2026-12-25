@@ -68,6 +68,8 @@ jobs:
           sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
           echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-implicit-function-declaration -Wno-error" >> Makefile
           sed -i '1i #include <linux/susfs.h>' drivers/kernelsu/manager/throne_tracker.c
+
+          cat <<- 'EOF' > fs/proc/cmdline.c
           #include <linux/fs.h>
           #include <linux/init.h>
           #include <linux/proc_fs.h>
@@ -110,6 +112,7 @@ jobs:
           }
           fs_initcall(proc_cmdline_init);
           EOF
+
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           ./scripts/config --file out/.config -d COMPAT_VDSO
           ./scripts/config --file out/.config -d LOCALVERSION_AUTO
@@ -128,6 +131,7 @@ jobs:
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+
 
 
 
