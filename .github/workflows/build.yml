@@ -61,16 +61,17 @@ jobs:
       - name: 5. 编译 Pixel 3 内核 (b1c1_defconfig)
         run: |
           cd kernel
+          sed -i 's/-Wall/-Wall -Wno-error/g' Makefile
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           make -j$(nproc) O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
-            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            CLANG_TRIPLE_ARM32=arm-linux-gnueabi- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
-            KCFLAGS="-Wno-error=incompatible-library-redeclaration"
+
 
 
 
