@@ -17,18 +17,18 @@ jobs:
 
       - name: 2. 拉取 LineageOS 22.2 内核与工具链
         run: |
-          git clone --depth=1 -b lineage-22.2 https://github.com kernel
+          git clone --depth=1 -b lineage-22.2 https://github.com/LineageOS/android_kernel_google_msm-4.9.git
           mkdir -p toolchain/clang toolchain/gcc64 toolchain/gcc32
-          curl -L https://googlesource.com | tar -xz -C toolchain/clang
-          git clone --depth=1 -b lineage-19.1 https://github.com toolchain/gcc64
-          git clone --depth=1 -b lineage-19.1 https://github.com toolchain/gcc32
+          curl -L https://googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r416183b.tar.gz | tar -xz -C toolchain/clang
+          git clone --depth=1 -b lineage-19.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git toolchain/gcc64
+          git clone --depth=1 -b lineage-19.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git toolchain/gcc32
 
       - name: 3. 集成 BakaSU 与 SUSFS 4.9 补丁
         run: |
           cd kernel
-          curl -LSs "https://githubusercontent.com" | bash -s main
+          curl -LSs "https://githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
 
-          git clone --depth=1 -b kernel-4.9 https://github.com ../susfs
+          git clone --depth=1 -b kernel-4.9 https://github.com/wxx9248/susfs4ksu.git ../susfs
           cp -r ../susfs/kernel_patches/fs/* fs/
           cp -r ../susfs/kernel_patches/include/linux/* include/linux/
 
@@ -73,7 +73,7 @@ jobs:
 
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
         run: |
-          git clone --depth=1 https://github.com ak3
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ak3
           rm -rf ak3/.git ak3/README.md ak3/modules ak3/patch ak3/ramdisk
 
           cat << 'EOF' > ak3/anykernel.sh
