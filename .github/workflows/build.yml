@@ -131,14 +131,27 @@ jobs:
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           ./scripts/config --file out/.config -d COMPAT_VDSO
           ./scripts/config --file out/.config -d LOCALVERSION_AUTO
+          ./scripts/config --file out/.config -d LTO
+          ./scripts/config --file out/.config -d LTO_CLANG
+          ./scripts/config --file out/.config -e LTO_NONE
           ./scripts/config --file out/.config --set-str LOCALVERSION "-BakaSU"
           make -j$(nproc) O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
             CC=clang \
+            LD=ld.lld \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- || \
+          make -j1 O=out \
+            ARCH=arm64 \
+            SUBARCH=arm64 \
+            CC=clang \
+            LD=ld.lld \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+
           make -j1 O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
