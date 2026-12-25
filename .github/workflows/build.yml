@@ -68,18 +68,18 @@ jobs:
           sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
           echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-implicit-function-declaration -Wno-error" >> Makefile
           sed -i '1i #include <linux/susfs.h>' drivers/kernelsu/manager/throne_tracker.c
-          python3 -c '
-          import re
-          p1 = "drivers/kernelsu/supercall/dispatch.c"
-          s1 = open(p1).read()
-          s1 = re.sub(r"(case\s+CMD_SUSFS_SET_(?:SUS_PATH|PRIORITY)_UID_FILTER\s*:.*?break\s*;)", r"#if 0\n\1\n#endif", s1, flags=re.S)
-          open(p1, "w").write(s1)
 
-          p2 = "drivers/kernelsu/manager/throne_tracker.c"
-          s2 = open(p2).read()
-          s2 = re.sub(r"(susfs_parse_(?:priority|sus_path)_app_strings\s*\([^;]*\)\s*;)", r"/* \1 */", s2, flags=re.S)
-          open(p2, "w").write(s2)
-          '
+          # 直接在 susfs_def.h 补全 BakaSU 新版接口所需的宏和空函数，彻底避免编译和链接报错
+          cat <<- 'EOF' >> include/linux/susfs_def.h
+          #ifndef CMD_SUSFS_SET_SUS_PATH_UID_FILTER
+          #define CMD_SUSFS_SET_SUS_PATH_UID_FILTER 0x555f1
+          #endif
+          #ifndef CMD_SUSFS_SET_PRIORITY_UID_FILTER
+          #define CMD_SUSFS_SET_PRIORITY_UID_FILTER 0x555f2
+          #endif
+          static inline void susfs_parse_priority_app_strings(void) {}
+          static inline void susfs_parse_sus_path_app_strings(void) {}
+          EOF
 
           cat <<- 'EOF' > fs/proc/cmdline.c
           #include <linux/fs.h>
@@ -144,19 +144,13 @@ jobs:
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 
-
-
-
-
-
-
-
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
         run: |
-          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ak3
+          GH="https://github.com"
+          git clone --depth=1 "${GH}/osm0sis/AnyKernel3.git" ak3
           rm -rf ak3/.git ak3/README.md ak3/modules ak3/patch ak3/ramdisk
 
-          cat << 'EOF' > ak3/anykernel.sh
+          cat <<- 'EOF' > ak3/anykernel.sh
           ### AnyKernel3 Ramdisk Mod Script
           properties() { '
           kernel.string=LineageOS-22.2-BakaSU-SUSFS for Pixel 3
@@ -181,7 +175,13 @@ jobs:
           flash_boot;
           EOF
 
-          cp kernel/out/arch/arm64/boot/Image.lz4-dtb ak3/
+          # 自动兼容 Image.lz4-dtb 或 Image.lz4 + dtb
+          if [ -f kernel/out/arch/arm64/boot/Image.lz4-dtb ]; then
+            cp kernel/out/arch/arm64/boot/Image.lz4-dtb ak3/
+          elif [ -f kernel/out/arch/arm64/boot/Image.lz4 ]; then
+            cp kernel/out/arch/arm64/boot/Image.lz4 ak3/
+            find kernel/out/arch/arm64/boot/dts -name "*.dtb" -exec cat {} + > ak3/dtb
+          fi
           [ -f kernel/out/arch/arm64/boot/dtbo.img ] && cp kernel/out/arch/arm64/boot/dtbo.img ak3/
           cd ak3 && zip -r9 ../Pixel3-LOS22.2-BakaSU-SUSFS-AK3.zip *
 
