@@ -1,0 +1,112 @@
+name: Build Pixel 3 Kernel (AK3)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: 1. 安装编译环境依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 lz4 python3 unzip zip
+
+      - name: 2. 拉取 LineageOS 22.2 内核与工具链
+        run: |
+          git clone --depth=1 -b lineage-22.2 https://github.com kernel
+          mkdir -p toolchain/clang toolchain/gcc64 toolchain/gcc32
+          curl -L https://googlesource.com | tar -xz -C toolchain/clang
+          git clone --depth=1 -b lineage-19.1 https://github.com toolchain/gcc64
+          git clone --depth=1 -b lineage-19.1 https://github.com toolchain/gcc32
+
+      - name: 3. 集成 BakaSU 与 SUSFS 4.9 补丁
+        run: |
+          cd kernel
+          curl -LSs "https://githubusercontent.com" | bash -s main
+
+          git clone --depth=1 -b kernel-4.9 https://github.com ../susfs
+          cp -r ../susfs/kernel_patches/fs/* fs/
+          cp -r ../susfs/kernel_patches/include/linux/* include/linux/
+
+          if [ -f "../susfs/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch" ]; then
+            patch -p1 -d KernelSU < ../susfs/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch || true
+          fi
+
+          patch -p1 --fuzz=3 < ../susfs/kernel_patches/50_add_susfs_in_kernel-4.9.patch || true
+          find . -name "*.rej" -exec echo "=== REJ FOUND: {} ===" \; -exec cat {} \;
+
+      - name: 4. 写入 Pixel 3 (b1c1) 配置开关
+        run: |
+          cat << 'EOF' >> kernel/arch/arm64/configs/b1c1_defconfig
+          CONFIG_KSU=y
+          CONFIG_KSU_SUSFS=y
+          CONFIG_KSU_SUSFS_SUS_PATH=y
+          CONFIG_KSU_SUSFS_SUS_MOUNT=y
+          CONFIG_KSU_SUSFS_AUTO_ADD_SUS_KSU_DEFAULT_MOUNT=y
+          CONFIG_KSU_SUSFS_AUTO_ADD_SUS_BIND_MOUNT=y
+          CONFIG_KSU_SUSFS_SUS_KSTAT=y
+          CONFIG_KSU_SUSFS_TRY_UMOUNT=y
+          CONFIG_KSU_SUSFS_AUTO_ADD_TRY_UMOUNT_FOR_BIND_MOUNT=y
+          CONFIG_KSU_SUSFS_SPOOF_UNAME=y
+          CONFIG_KSU_SUSFS_ENABLE_LOG=y
+          CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
+          CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
+          CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
+          EOF
+
+      - name: 5. 编译 Pixel 3 内核 (b1c1_defconfig)
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchain/clang/bin:$GITHUB_WORKSPACE/toolchain/gcc64/bin:$GITHUB_WORKSPACE/toolchain/gcc32/bin:$PATH"
+          cd kernel
+          make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
+          make -j$(nproc) O=out \
+            ARCH=arm64 \
+            SUBARCH=arm64 \
+            CC=clang \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-android- \
+            CROSS_COMPILE_ARM32=arm-linux-androideabi-
+
+      - name: 6. 生成 AnyKernel3 (AK3) 刷机包
+        run: |
+          git clone --depth=1 https://github.com ak3
+          rm -rf ak3/.git ak3/README.md ak3/modules ak3/patch ak3/ramdisk
+
+          cat << 'EOF' > ak3/anykernel.sh
+          ### AnyKernel3 Ramdisk Mod Script
+          properties() { '
+          kernel.string=LineageOS-22.2-BakaSU-SUSFS for Pixel 3
+          do.devicecheck=1
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=blueline
+          device.name2=crosshatch
+          supported.versions=
+          '; }
+
+          block=boot;
+          is_slot_device=1;
+          ramdisk_compression=auto;
+          patch_vbmeta_flag=auto;
+
+          . tools/ak3-core.sh;
+
+          split_boot;
+          flash_boot;
+          EOF
+
+          cp kernel/out/arch/arm64/boot/Image.lz4-dtb ak3/
+          [ -f kernel/out/arch/arm64/boot/dtbo.img ] && cp kernel/out/arch/arm64/boot/dtbo.img ak3/
+          cd ak3 && zip -r9 ../Pixel3-LOS22.2-BakaSU-SUSFS-AK3.zip *
+
+      - name: 7. 上传 AK3 刷机包产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixel3-LOS22.2-AK3
+          path: Pixel3-LOS22.2-BakaSU-SUSFS-AK3.zip
