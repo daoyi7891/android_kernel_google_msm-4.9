@@ -65,7 +65,8 @@ jobs:
           cd kernel
           rm -rf BakaSU_repo/.git
           sed -i 's/-Wall/-Wall -Wno-error/g' Makefile
-          sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile
+          sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
+          echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-error" >> Makefile
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           ./scripts/config --file out/.config -d COMPAT_VDSO
           ./scripts/config --file out/.config -d LOCALVERSION_AUTO
