@@ -67,6 +67,13 @@ jobs:
           sed -i 's/-Wall/-Wall -Wno-error/g' Makefile
           sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
           echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-error" >> Makefile
+          python3 -c '
+          import re
+          p = "fs/proc/cmdline.c"
+          s = open(p).read()
+          s = re.sub(r"(cmdline_proc_show\([^)]*\))\s*(#ifdef CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG.*?#endif)\s*\{", r"\1\n{\n\2", s, flags=re.S)
+          open(p, "w").write(s)
+          '
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           ./scripts/config --file out/.config -d COMPAT_VDSO
           ./scripts/config --file out/.config -d LOCALVERSION_AUTO
