@@ -13,7 +13,7 @@ jobs:
       - name: 1. 安装编译环境依赖
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 lz4 python3 unzip zip binutils-aarch64-linux-gnu
+          sudo apt-get install -y bc bison build-essential ccache clang curl flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 lld llvm lz4 python3 unzip zip
 
       - name: 2. 拉取 LineageOS 22.2 内核与工具链
         run: |
@@ -60,19 +60,16 @@ jobs:
 
       - name: 5. 编译 Pixel 3 内核 (b1c1_defconfig)
         run: |
-          CLANG_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/clang -name "clang" -type f | head -n 1))
-          GCC64_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/gcc64 -name "aarch64-linux-android-as" -type f | head -n 1))
-          GCC32_BIN=$(dirname $(find $GITHUB_WORKSPACE/toolchain/gcc32 -name "arm-linux-androideabi-as" -type f | head -n 1))
-          export PATH="$CLANG_BIN:$GCC64_BIN:$GCC32_BIN:$PATH"
           cd kernel
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           make -j$(nproc) O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
             CC=clang \
-            CLANG_TRIPLE=aarch64-linux-android- \
-            CROSS_COMPILE=aarch64-linux-android- \
-            CROSS_COMPILE_ARM32=arm-linux-androideabi-
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+
 
 
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
