@@ -19,7 +19,7 @@ jobs:
         run: |
           git clone --depth=1 -b lineage-22.2 https://github.com/LineageOS/android_kernel_google_msm-4.9.git
           mkdir -p toolchain/clang toolchain/gcc64 toolchain/gcc32
-          curl -L https://googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r416183b.tar.gz | tar -xz -C toolchain/clang
+          git clone --depth=1 https://github.com/ZyCromerZ/Clang.git toolchain/clang
           git clone --depth=1 -b lineage-19.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git toolchain/gcc64
           git clone --depth=1 -b lineage-19.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git toolchain/gcc32
 
