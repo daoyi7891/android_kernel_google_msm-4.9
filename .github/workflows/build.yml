@@ -13,7 +13,7 @@ jobs:
       - name: 1. 安装编译环境依赖
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 lz4 python3 unzip zip
+          sudo apt-get install -y bc bison build-essential ccache curl flex git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 lz4 python3 unzip zip binutils-aarch64-linux-gnu
 
       - name: 2. 拉取 LineageOS 22.2 内核与工具链
         run: |
