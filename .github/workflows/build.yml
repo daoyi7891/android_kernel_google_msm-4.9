@@ -63,9 +63,12 @@ jobs:
       - name: 5. 编译 Pixel 3 内核 (b1c1_defconfig)
         run: |
           cd kernel
+          rm -rf BakaSU_repo/.git
           sed -i 's/-Wall/-Wall -Wno-error/g' Makefile
           make O=out ARCH=arm64 SUBARCH=arm64 b1c1_defconfig
           ./scripts/config --file out/.config -d COMPAT_VDSO
+          ./scripts/config --file out/.config -d LOCALVERSION_AUTO
+          ./scripts/config --file out/.config --set-str LOCALVERSION "-BakaSU"
           make -j$(nproc) O=out \
             ARCH=arm64 \
             SUBARCH=arm64 \
