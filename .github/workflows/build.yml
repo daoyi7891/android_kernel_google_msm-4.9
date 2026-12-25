@@ -68,6 +68,18 @@ jobs:
           sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
           echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-implicit-function-declaration -Wno-error" >> Makefile
           sed -i '1i #include <linux/susfs.h>' drivers/kernelsu/manager/throne_tracker.c
+          python3 -c '
+          import re
+          p1 = "drivers/kernelsu/supercall/dispatch.c"
+          s1 = open(p1).read()
+          s1 = re.sub(r"(case\s+CMD_SUSFS_SET_(?:SUS_PATH|PRIORITY)_UID_FILTER\s*:.*?break\s*;)", r"#if 0\n\1\n#endif", s1, flags=re.S)
+          open(p1, "w").write(s1)
+
+          p2 = "drivers/kernelsu/manager/throne_tracker.c"
+          s2 = open(p2).read()
+          s2 = re.sub(r"(susfs_parse_(?:priority|sus_path)_app_strings\s*\([^;]*\)\s*;)", r"/* \1 */", s2, flags=re.S)
+          open(p2, "w").write(s2)
+          '
 
           cat <<- 'EOF' > fs/proc/cmdline.c
           #include <linux/fs.h>
