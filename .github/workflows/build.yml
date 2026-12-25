@@ -66,8 +66,8 @@ jobs:
           rm -rf BakaSU_repo/.git
           sed -i 's/-Wall/-Wall -Wno-error/g' Makefile
           sed -i 's/-Werror=declaration-after-statement/-Wno-declaration-after-statement/g' Makefile scripts/Makefile.*
-          echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-error" >> Makefile
-          cat <<- 'EOF' > fs/proc/cmdline.c
+          echo "KBUILD_CFLAGS += -Wno-declaration-after-statement -Wno-implicit-function-declaration -Wno-error" >> Makefile
+          sed -i '1i #include <linux/susfs.h>' drivers/kernelsu/manager/throne_tracker.c
           #include <linux/fs.h>
           #include <linux/init.h>
           #include <linux/proc_fs.h>
