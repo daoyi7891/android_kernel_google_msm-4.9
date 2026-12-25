@@ -83,6 +83,11 @@ jobs:
           static inline void susfs_parse_sus_path_app_strings() {}
           #endif
           EOF
+          cat <<- 'EOF' >> fs/susfs.c
+          void susfs_add_sus_avd_allowed_by_type(void) {}
+          void susfs_set_sus_path_uid_filter(void) {}
+          void susfs_set_priority_uid_filter(void) {}
+          EOF
 
           cat <<- 'EOF' > fs/proc/cmdline.c
           #include <linux/fs.h>
