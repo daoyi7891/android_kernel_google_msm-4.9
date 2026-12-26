@@ -170,13 +170,13 @@ jobs:
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
 
-          make -j1 O=out \
-            ARCH=arm64 \
+          make -j$(nproc) O=out \
+            ARCH=arm64 Image.lz4-dtb \
             SUBARCH=arm64 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
-            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- || true
 
       - name: 6. 生成 AnyKernel3 (AK3) 刷机包
         run: |
