@@ -142,14 +142,14 @@ jobs:
           ./scripts/config --file out/.config --set-str LOCALVERSION "-BakaSU"
           make O=out ARCH=arm64 SUBARCH=arm64 olddefconfig
           make -j$(nproc) O=out \
-            ARCH=arm64 \
+            ARCH=arm64 Image.lz4-dtb \
             SUBARCH=arm64 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- || \
           make -j1 O=out \
-            ARCH=arm64 \
+            ARCH=arm64 Image.lz4-dtb \
             SUBARCH=arm64 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
